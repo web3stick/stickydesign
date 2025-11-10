@@ -12,18 +12,18 @@
     "web4_mainnet": "web4-deploy dist stickydesign.near --nearfs"
   },
   "dependencies": {
-    "fastintear": "^0.2.5",
+    "fastintear": "^0.3.8",
     "idb": "^8.0.3",
-    "lucide-preact": "^0.544.0",
-    "preact": "^10.27.1",
+    "lucide-preact": "^0.553.0",
+    "preact": "^10.27.2",
     "preact-router": "^4.1.2",
     "prismjs": "^1.30.0",
     "zustand": "^5.0.8"
   },
   "devDependencies": {
-    "@rsbuild/core": "^1.5.6",
-    "@rsbuild/plugin-preact": "^1.5.2",
+    "@rsbuild/core": "^1.6.3",
+    "@rsbuild/plugin-preact": "^1.6.0",
     "@types/prismjs": "^1.26.5",
-    "typescript": "^5.9.2"
+    "typescript": "^5.9.3"
   }
 }
