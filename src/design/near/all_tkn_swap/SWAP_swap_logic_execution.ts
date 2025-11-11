@@ -1,5 +1,5 @@
 import * as near from 'fastintear';
-import { fastintear_nearClient } from '../near.config';
+import { fastintear_nearClient } from "../near.config";
 import type { SwapQuote, TransactionAction } from "./SWAP_swap_logic_types";
 
 /**
@@ -22,7 +22,7 @@ export async function executeSwap(quote: SwapQuote): Promise<void> {
     throw new Error("No account signed in");
   }
 
-  const transactions: any[] = [];
+  const transactions: near.Transaction[] = [];
 
   for (let i = 0; i < instructions.length; i++) {
     const instruction = instructions[i];
@@ -36,11 +36,21 @@ export async function executeSwap(quote: SwapQuote): Promise<void> {
           const fc = action.FunctionCall as NonNullable<
             typeof action.FunctionCall
           >;
-          return fastintear_nearClient.actions.functionCall({
+          
+          // Parse base64 encoded arguments
+          let args = {};
+          try {
+            args = JSON.parse(atob(fc.args));
+          } catch (e) {
+            console.error("Error parsing function call arguments:", e);
+            throw new Error(`Invalid function call arguments: ${fc.args}`);
+          }
+          
+          return near.actions.functionCall({
             methodName: fc.method_name,
-            args: JSON.parse(atob(fc.args)),
-            gas: fc.gas,
-            deposit: fc.deposit,
+            args: args,
+            gas: fc.gas.toString(),
+            deposit: fc.deposit.toString(),
           });
         });
 
@@ -53,10 +63,25 @@ export async function executeSwap(quote: SwapQuote): Promise<void> {
   }
 
   // Execute all transactions in a single wallet popup using the adapter
-  // this is going to throw errors that is fine
-  // it must be this exactly
-  //   await near.state._adapter.sendTransactions({
-  await fastintear_nearClient.sendTx({
-    transactions: transactions,
+  const result = await fastintear_nearClient.sendTx({
+    receiverId: transactions[0].receiverId,
+    actions: transactions[0].actions,
+    // For multiple transactions, we should use the adapter directly
+    // But the client doesn't expose sendTransactions directly, so let's use the adapter
   });
+
+  // If we need to send multiple transactions, we need to access the adapter directly
+  const adapter = (fastintear_nearClient as any).adapter; // Accessing internal adapter
+  if (adapter && transactions.length > 1) {
+    // Use the adapter's sendTransactions method for multiple transactions
+    return await adapter.sendTransactions({ transactions });
+  } else if (transactions.length === 1) {
+    // For single transaction, use the standard sendTx method
+    return await fastintear_nearClient.sendTx({
+      receiverId: transactions[0].receiverId,
+      actions: transactions[0].actions,
+    });
+  } else {
+    throw new Error("No valid transactions to execute");
+  }
 }
