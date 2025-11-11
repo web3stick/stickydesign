@@ -63,18 +63,21 @@ export async function executeSwap(quote: SwapQuote): Promise<void> {
   }
 
   // Execute all transactions in a single wallet popup using the adapter
-  const result = await fastintear_nearClient.sendTx({
-    receiverId: transactions[0].receiverId,
-    actions: transactions[0].actions,
-    // For multiple transactions, we should use the adapter directly
-    // But the client doesn't expose sendTransactions directly, so let's use the adapter
-  });
-
-  // If we need to send multiple transactions, we need to access the adapter directly
-  const adapter = (fastintear_nearClient as any).adapter; // Accessing internal adapter
-  if (adapter && transactions.length > 1) {
-    // Use the adapter's sendTransactions method for multiple transactions
-    return await adapter.sendTransactions({ transactions });
+  if (transactions.length > 1) {
+    // For multiple transactions, we need to access the adapter directly
+    const adapter = (fastintear_nearClient as any).clientAdapter; // Accessing internal adapter
+    if (adapter && typeof adapter.sendTransactions === 'function') {
+      return await adapter.sendTransactions({ transactions });
+    } else {
+      // If we can't access the adapter directly, we'll need to process transactions sequentially
+      // This is not ideal for swaps where transactions need to be atomic, but it's a fallback
+      for (const tx of transactions) {
+        await fastintear_nearClient.sendTx({
+          receiverId: tx.receiverId,
+          actions: tx.actions,
+        });
+      }
+    }
   } else if (transactions.length === 1) {
     // For single transaction, use the standard sendTx method
     return await fastintear_nearClient.sendTx({
