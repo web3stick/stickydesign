@@ -1,4 +1,4 @@
-import * as near from 'fastintear';
+import { fastintear_nearClient } from '../near.config';
 import { useEffect, useState } from 'preact/hooks';
 import { useSwapStore } from './swapStore';
 
@@ -17,11 +17,11 @@ export function useSwapAuth(): {
   // Check auth status on component mount
   useEffect(() => {
     console.log('[SWAP_AUTH] Checking initial auth status...');
-    const status = near.authStatus();
+    const status = fastintear_nearClient.authStatus();
     console.log('[SWAP_AUTH] Initial auth status check:', status);
 
     if (status === 'SignedIn') {
-      const accountId = near.accountId();
+      const accountId = fastintear_nearClient.accountId();
       console.log('[SWAP_AUTH] Detected signed-in account:', accountId);
       if (accountId) {
         setAuth({ loggedIn: true, accountId });
@@ -35,12 +35,12 @@ export function useSwapAuth(): {
 
   const login = async () => {
     console.log('[SWAP_AUTH] Initiating login...');
-    await near.requestSignIn();
+    await fastintear_nearClient.requestSignIn();
     
     // Add a small delay to ensure internal state is updated
     await new Promise(resolve => setTimeout(resolve, 100));
     
-    const accountId = near.accountId();
+    const accountId = fastintear_nearClient.accountId();
     console.log('[SWAP_AUTH] Login complete. Account ID:', accountId);
     if (accountId) {
       setAuth({ loggedIn: true, accountId });
@@ -50,7 +50,7 @@ export function useSwapAuth(): {
 
   const logout = () => {
     console.log('[SWAP_AUTH] Logging out...');
-    near.signOut();
+    fastintear_nearClient.signOut();
     setAuth({ loggedIn: false });
     setAccountId(null); // Update the store
     console.log('[SWAP_AUTH] Logged out.');

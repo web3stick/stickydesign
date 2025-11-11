@@ -1,4 +1,4 @@
-import * as near from "fastintear";
+import { fastintear_nearClient } from '../near.config';
 import { getTokensFromDB } from "./SWAP_token_list_db";
 import {
   NATIVE_NEAR_TOKEN,
@@ -53,7 +53,7 @@ export async function fetchTokenMetadata(
   try {
     console.log(`🔍 Fetching ft_metadata for contract: ${contractId}`);
 
-    const result = await near.view({
+    const result = await fastintear_nearClient.view({
       contractId,
       methodName: "ft_metadata",
       args: {},
@@ -86,7 +86,7 @@ export async function fetchTokenBalance(
   accountId: string,
 ): Promise<string> {
   try {
-    const result = await near.view({
+    const result = await fastintear_nearClient.view({
       contractId,
       methodName: "ft_balance_of",
       args: { account_id: accountId },

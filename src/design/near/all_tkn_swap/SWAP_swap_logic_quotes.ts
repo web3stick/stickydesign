@@ -22,7 +22,7 @@ export async function fetchSwapQuote(
       max_wait_ms: "3000",
       slippage_type: "Fixed",
       slippage: slippageDecimal.toString(),
-      dexes: "Rhea,Veax,Aidols,GraFun,Wrap,RheaDcl",
+      dexes: "Rhea,Wrap,RheaDcl",
     });
 
     if (traderAccountId) {

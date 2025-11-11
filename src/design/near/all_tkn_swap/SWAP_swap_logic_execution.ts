@@ -1,11 +1,12 @@
-import * as near from "fastintear";
+import * as near from 'fastintear';
+import { fastintear_nearClient } from '../near.config';
 import type { SwapQuote, TransactionAction } from "./SWAP_swap_logic_types";
 
 /**
  * Executes swap transaction using FastNEAR with multiple transactions in single wallet popup
  */
 export async function executeSwap(quote: SwapQuote): Promise<void> {
-  if (!quote.selectedRoute || !near) {
+  if (!quote.selectedRoute || !fastintear_nearClient) {
     throw new Error("No route selected or FastNEAR not available");
   }
 
@@ -16,7 +17,7 @@ export async function executeSwap(quote: SwapQuote): Promise<void> {
     throw new Error("No execution instructions found");
   }
 
-  const accountId = near.accountId();
+  const accountId = fastintear_nearClient.accountId();
   if (!accountId) {
     throw new Error("No account signed in");
   }
@@ -35,7 +36,7 @@ export async function executeSwap(quote: SwapQuote): Promise<void> {
           const fc = action.FunctionCall as NonNullable<
             typeof action.FunctionCall
           >;
-          return near.actions.functionCall({
+          return fastintear_nearClient.actions.functionCall({
             methodName: fc.method_name,
             args: JSON.parse(atob(fc.args)),
             gas: fc.gas,
@@ -55,7 +56,7 @@ export async function executeSwap(quote: SwapQuote): Promise<void> {
   // this is going to throw errors that is fine
   // it must be this exactly
   //   await near.state._adapter.sendTransactions({
-  await (near as any).state._adapter.sendTransactions({
+  await fastintear_nearClient.sendTx({
     transactions: transactions,
   });
 }

@@ -1,4 +1,5 @@
-import * as near from 'fastintear';
+import { fastintear_nearClient } from '../near.config';
+
 
 import { useEffect, useState } from 'preact/hooks';
 
@@ -13,11 +14,11 @@ export function useFastIntearAuth(): {
   const [auth, setAuth] = useState<AuthState>({ loggedIn: false });
 
   useEffect(() => {
-    const status = near.authStatus();
+    const status = fastintear_nearClient.authStatus();
     console.log('[FastINTEAR] Auth status on mount:', status);
 
     if (status === 'SignedIn') {
-      const accountId = near.accountId();
+      const accountId = fastintear_nearClient.accountId();
       console.log('[FastINTEAR] Detected signed-in account:', accountId);
       if (accountId) {
         setAuth({ loggedIn: true, accountId });
@@ -27,8 +28,8 @@ export function useFastIntearAuth(): {
 
   const login = async () => {
     console.log('[FastINTEAR] Initiating login...');
-    await near.requestSignIn();
-    const accountId = near.accountId();
+    await fastintear_nearClient.requestSignIn();
+    const accountId = fastintear_nearClient.accountId();
     console.log('[FastINTEAR] Login complete. Account ID:', accountId);
     if (accountId) {
       setAuth({ loggedIn: true, accountId });
@@ -37,7 +38,7 @@ export function useFastIntearAuth(): {
 
   const logout = () => {
     console.log('[FastINTEAR] Logging out...');
-    near.signOut();
+    fastintear_nearClient.signOut();
     setAuth({ loggedIn: false });
     console.log('[FastINTEAR] Logged out.');
   };
